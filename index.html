@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PASMA – Program Asesmen Mayoga | Biologi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Mono:wght@400;500&display=swap');
+  :root{--hijau-tua:#1a4731;--hijau-mid:#2d6a4f;--hijau-cerah:#52b788;--hijau-muda:#d8f3dc;--kuning:#f4c430;--merah:#e63946;--merah-muda:#fde8ea;--putih:#f8fdf9;--abu:#6b7280;--abu-muda:#e9f0ea;--teks:#0f2318;--card-shadow:0 4px 24px rgba(26,71,49,.13)}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--putih);color:var(--teks);min-height:100vh}
+  header{background:var(--hijau-tua);color:#fff;padding:16px 28px;display:flex;align-items:center;gap:14px}
+  header .logo-icon{width:42px;height:42px;background:var(--hijau-cerah);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  header h1{font-size:1.05rem;font-weight:700}
+  header p{font-size:.75rem;color:#a7d7b8;margin-top:1px}
+  .view{display:none}.view.active{display:block}
+  /* LOGIN */
+  #view-login{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 74px);padding:28px 16px}
+  #view-login.active{display:flex}
+  .login-card{background:#fff;border:1px solid var(--abu-muda);border-radius:20px;padding:36px 32px;width:100%;max-width:420px;box-shadow:var(--card-shadow)}
+  .login-card .dna-art{text-align:center;font-size:48px;margin-bottom:6px}
+  .login-card h2{text-align:center;font-size:1.35rem;font-weight:800;color:var(--hijau-tua)}
+  .login-card .subtitle{text-align:center;font-size:.83rem;color:var(--abu);margin-bottom:24px;margin-top:3px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:.81rem;font-weight:600;color:var(--hijau-tua);margin-bottom:5px}
+  .field input,.field select{width:100%;padding:10px 13px;border:1.5px solid var(--abu-muda);border-radius:9px;font-family:inherit;font-size:.9rem;background:var(--putih);outline:none;transition:border-color .2s}
+  .field input:focus,.field select:focus{border-color:var(--hijau-cerah)}
+  .btn-login{width:100%;padding:12px;background:var(--hijau-mid);color:#fff;border:none;border-radius:9px;font-family:inherit;font-size:.97rem;font-weight:700;cursor:pointer;margin-top:6px;transition:background .2s}
+  .btn-login:hover{background:var(--hijau-tua)}
+  .err-msg{display:none;background:var(--merah-muda);color:var(--merah);font-size:.82rem;font-weight:600;padding:9px 13px;border-radius:8px;margin-top:10px;text-align:center}
+  /* MAIN LAYOUT */
+  #view-main{padding:24px 20px 56px;max-width:820px;margin:0 auto}
+  #view-stats{padding:24px 20px 56px;max-width:940px;margin:0 auto}
+  .top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+  .top-bar h2{font-size:1.2rem;font-weight:800;color:var(--hijau-tua)}
+  .top-bar p{font-size:.81rem;color:var(--abu)}
+  .btn-logout,.btn-stats{padding:8px 16px;border-radius:9px;border:none;font-family:inherit;font-size:.84rem;font-weight:700;cursor:pointer;transition:.2s}
+  .btn-logout{background:var(--abu-muda);color:var(--teks)}.btn-logout:hover{background:#dde6de}
+  .btn-stats{background:var(--hijau-cerah);color:#fff}.btn-stats:hover{background:var(--hijau-mid)}
+  .btn-row{display:flex;gap:8px}
+  /* NILAI CARD */
+  .nilai-card{background:#fff;border:1px solid var(--abu-muda);border-radius:16px;overflow:hidden;box-shadow:var(--card-shadow);margin-bottom:18px}
+  .nilai-header{background:var(--hijau-tua);color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .nilai-header .label{font-size:.76rem;color:#a7d7b8;text-transform:uppercase;letter-spacing:.06em}
+  .nilai-header .mapel{font-size:1.05rem;font-weight:800}
+  .nilai-besar{text-align:right}
+  .nilai-besar .angka{font-family:'Fira Mono',monospace;font-size:2.6rem;font-weight:500;line-height:1}
+  .nilai-besar .angka.lulus{color:var(--hijau-cerah)}.nilai-besar .angka.remedial{color:var(--kuning)}
+  .nilai-besar .ket{font-size:.76rem;color:#a7d7b8;margin-top:2px}
+  .nilai-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+  .detail-item{padding:16px 18px;border-right:1px solid var(--abu-muda);border-bottom:1px solid var(--abu-muda)}
+  .detail-item:last-child{border-right:none}
+  .detail-item .d-label{font-size:.73rem;color:var(--abu);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+  .detail-item .d-val{font-size:1.1rem;font-weight:700;color:var(--hijau-tua);font-family:'Fira Mono',monospace}
+  .pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.76rem;font-weight:700}
+  .pill.lulus{background:var(--hijau-muda);color:var(--hijau-tua)}.pill.remedial{background:#fff3cd;color:#856404}
+  /* REMEDIAL TUGAS */
+  .remedial-box{background:#fffbeb;border:1.5px solid var(--kuning);border-radius:16px;padding:22px;margin-bottom:18px}
+  .remedial-box h3{font-size:.97rem;font-weight:800;color:#7c5c00;margin-bottom:3px;display:flex;align-items:center;gap:7px}
+  .remedial-box .rem-sub{font-size:.81rem;color:#957a00;margin-bottom:18px}
+  /* STATISTIK */
+  .filter-kelas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .filter-kelas button{padding:6px 16px;border-radius:20px;border:1.5px solid var(--abu-muda);background:#fff;font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:.2s;color:var(--teks)}
+  .filter-kelas button:hover{border-color:var(--hijau-cerah)}
+  .filter-kelas button.active{background:var(--hijau-tua);color:#fff;border-color:var(--hijau-tua)}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:24px}
+  .stat-card{background:#fff;border:1px solid var(--abu-muda);border-radius:13px;padding:18px 16px;box-shadow:var(--card-shadow)}
+  .stat-card .s-icon{font-size:24px;margin-bottom:7px}
+  .stat-card .s-val{font-size:1.9rem;font-weight:800;color:var(--hijau-tua);font-family:'Fira Mono',monospace;line-height:1}
+  .stat-card .s-lbl{font-size:.76rem;color:var(--abu);margin-top:3px;font-weight:600}
+  .distribusi-card{background:#fff;border:1px solid var(--abu-muda);border-radius:13px;padding:20px 22px;box-shadow:var(--card-shadow);margin-bottom:18px}
+  .distribusi-card h3{font-size:.97rem;font-weight:800;color:var(--hijau-tua);margin-bottom:14px}
+  .bar-row{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .bar-row .range{font-size:.78rem;font-weight:600;width:65px;flex-shrink:0;font-family:'Fira Mono',monospace}
+  .bar-outer{flex:1;height:20px;background:var(--abu-muda);border-radius:99px;overflow:hidden}
+  .bar-inner{height:100%;border-radius:99px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+  .bar-row .count{font-size:.78rem;font-weight:700;width:26px;text-align:right}
+  .tabel-card{background:#fff;border:1px solid var(--abu-muda);border-radius:13px;overflow:hidden;box-shadow:var(--card-shadow)}
+  .tabel-card table{width:100%;border-collapse:collapse;font-size:.86rem}
+  .tabel-card thead tr{background:var(--hijau-tua);color:#fff}
+  .tabel-card thead th{padding:12px 15px;text-align:left;font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}
+  .tabel-card tbody tr:nth-child(even){background:var(--putih)}
+  .tabel-card tbody tr:hover{background:var(--hijau-muda)}
+  .tabel-card tbody td{padding:11px 15px;border-bottom:1px solid var(--abu-muda)}
+  .rank-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:.75rem;font-weight:800}
+  .rank-badge.gold{background:#ffd700;color:#6b4c00}.rank-badge.silver{background:#c0c0c0;color:#444}.rank-badge.bronze{background:#cd7f32;color:#fff}.rank-badge.plain{background:var(--abu-muda);color:var(--abu)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo-icon">🧬</div>
+  <div>
+    <h1>Program Asesmen Mayoga (PASMA)</h1>
+    <p>Mata Pelajaran Biologi · Kelas X · Tahun Ajaran 2024/2025</p>
+  </div>
+</header>
+
+<div id="view-login" class="view active">
+  <div class="login-card">
+    <div class="dna-art">🔬</div>
+    <h2>Lihat Nilai PASMA</h2>
+    <p class="subtitle">Pilih kelas dan NIS, lalu masukkan password kamu.</p>
+    <div class="field">
+      <label>Kelas</label>
+      <select id="sel-kelas" onchange="updateNisSel()">
+        <option value="">— Pilih Kelas —</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Nama Siswa (NIS)</label>
+      <select id="sel-nis"><option value="">— Pilih Siswa —</option></select>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="inp-pass" placeholder="Masukkan password">
+    </div>
+    <button class="btn-login" onclick="doLogin()">Masuk</button>
+    <p class="err-msg" id="err-login">Siswa atau password salah. Coba lagi.</p>
+    <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--abu-muda);text-align:center;">
+      <button class="btn-stats" onclick="showStats(null)" style="width:100%;">📊 Lihat Statistik Kelas</button>
+    </div>
+  </div>
+</div>
+
+<div id="view-main" class="view">
+  <div class="top-bar">
+    <div><h2 id="nama-siswa">—</h2><p id="info-siswa">—</p></div>
+    <div class="btn-row">
+      <button class="btn-stats" onclick="showStats(currentSiswa?.kelas)">📊 Statistik Kelas</button>
+      <button class="btn-logout" onclick="doLogout()">Keluar</button>
+    </div>
+  </div>
+  <div class="nilai-card">
+    <div class="nilai-header">
+      <div>
+        <div class="label">Hasil PASMA · Biologi</div>
+        <div class="mapel">Biologi</div>
+        <div style="margin-top:7px;" id="v-status-pill"></div>
+      </div>
+      <div class="nilai-besar">
+        <div class="angka" id="v-nilai">—</div>
+        <div class="ket">Nilai Akhir</div>
+      </div>
+    </div>
+    <div class="nilai-detail" id="v-detail"></div>
+  </div>
+  
+  <div class="remedial-box" id="remedial-section" style="display:none;">
+    <h3 id="remedial-title">⚠️ Tugas Remedial Analitis</h3>
+    <p class="rem-sub">Nilai akhirmu di bawah KKM. Sebagai perbaikan, kerjakan tugas siswa secara terstruktur berikut. Analisislah kasus di bawah ini, tuliskan argumentasi dan interpretasi data menggunakan logika ilmiah, lalu kumpulkan langsung kepada guru Biologi.</p>
+    <div id="soal-list-tugas" style="display:flex; flex-direction:column; gap:16px;"></div>
+  </div>
+</div>
+
+<div id="view-stats" class="view">
+  <div class="top-bar">
+    <div><h2>Statistik PASMA Biologi</h2><p id="stats-subtitle">Ringkasan hasil asesmen</p></div>
+    <button class="btn-logout" onclick="backFromStats()">← Kembali</button>
+  </div>
+  <div class="filter-kelas" id="filter-kelas"></div>
+  <div class="stats-grid" id="stats-grid"></div>
+  <div class="distribusi-card" style="display: none;">
+    <h3>Distribusi Nilai Akhir</h3>
+    <div id="distribusi-chart"></div>
+  </div>
+  
+  <div class="tabel-card" style="display: none;">
+    <table>
+      <thead><tr><th>Rank</th><th>Nama Siswa</th><th>Kelas</th><th>NIS</th><th>Nilai PG</th><th>Nilai Uraian</th><th>Nilai Akhir</th><th>Status</th></tr></thead>
+      <tbody id="tabel-siswa"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const KKM = 75;
+const KELAS_LIST = ["X A","X B","X C","X D","X E","X F","X G","X H","X R"]; 
+
+
+const SISWA = [
+  { nis:"XA01", nama:"AFELANIS MU'ALIM HIDAYAH", kelas:"X A", password:"afelanis01", nilaiPG:64, nilaiUraian:56.7, nilaiAkhir:61.8 },
+  { nis:"XA02", nama:"AHMAD ZAIDAN RAIHAN SURYA", kelas:"X A", password:"ahmad02", nilaiPG:80, nilaiUraian:76.7, nilaiAkhir:79.0 },
+  { nis:"XA03", nama:"AIDA KHANSA SALSABILA", kelas:"X A", password:"aida03", nilaiPG:76, nilaiUraian:51.7, nilaiAkhir:68.7 },
+  { nis:"XA04", nama:"AISYA SALSABILA HERNANDA", kelas:"X A", password:"aisya04", nilaiPG:72, nilaiUraian:73.3, nilaiAkhir:72.4 },
+  { nis:"XA05", nama:"AISYAH AS SYIFA RAIHANA", kelas:"X A", password:"aisyah05", nilaiPG:80, nilaiUraian:81.7, nilaiAkhir:80.5 },
+  { nis:"XA06", nama:"AMANDA AHSANI", kelas:"X A", password:"amanda06", nilaiPG:64, nilaiUraian:67.5, nilaiAkhir:65.0 },
+  { nis:"XA07", nama:"CARISSA ASHA MAHARANI", kelas:"X A", password:"carissa07", nilaiPG:44, nilaiUraian:68.3, nilaiAkhir:51.3 },
+  { nis:"XA08", nama:"DZAKWAN ALSEVA", kelas:"X A", password:"dzakwan08", nilaiPG:84, nilaiUraian:71.7, nilaiAkhir:80.3 },
+  { nis:"XA09", nama:"FARDAN ALVARO FAZA ABDILLAH", kelas:"X A", password:"fardan09", nilaiPG:84, nilaiUraian:74.2, nilaiAkhir:81.0 },
+  { nis:"XA10", nama:"FEZA ARI CAKRAYUDHA", kelas:"X A", password:"feza10", nilaiPG:76, nilaiUraian:93.3, nilaiAkhir:81.2 },
+  { nis:"XA11", nama:"HANIFAH ANJANI PUTRI QUR'ANI", kelas:"X A", password:"hanifah11", nilaiPG:80, nilaiUraian:80.8, nilaiAkhir:80.2 },
+  { nis:"XA12", nama:"HIMMATUZZAHEERA NAYLAL ULYA", kelas:"X A", password:"himmatuzzaheera12", nilaiPG:64, nilaiUraian:45.0, nilaiAkhir:58.3 },
+  { nis:"XA13", nama:"KAISAH AYU PURNAMASARI", kelas:"X A", password:"kaisah13", nilaiPG:72, nilaiUraian:89.2, nilaiAkhir:77.2 },
+  { nis:"XA14", nama:"KANIYA NUR SABRINA", kelas:"X A", password:"kaniya14", nilaiPG:60, nilaiUraian:81.7, nilaiAkhir:66.5 },
+  { nis:"XA15", nama:"KHANSA TANIA NIRWASITA", kelas:"X A", password:"khansa15", nilaiPG:76, nilaiUraian:82.5, nilaiAkhir:77.9 },
+  { nis:"XA16", nama:"LUTHFIA NUR ZULFA", kelas:"X A", password:"luthfia16", nilaiPG:76, nilaiUraian:75.0, nilaiAkhir:75.7 },
+  { nis:"XA17", nama:"MAIMUNAH AZZAHRA", kelas:"X A", password:"maimunah17", nilaiPG:68, nilaiUraian:81.7, nilaiAkhir:72.1 },
+  { nis:"XA18", nama:"MUCHSIN FAJAR RAMADHANI", kelas:"X A", password:"muchsin18", nilaiPG:76, nilaiUraian:69.2, nilaiAkhir:73.9 },
+  { nis:"XA19", nama:"MUHAMMAD ARYASATYA TEGAR H.", kelas:"X A", password:"muhammad19", nilaiPG:72, nilaiUraian:77.5, nilaiAkhir:73.7 },
+  { nis:"XA20", nama:"MUTIARA ALFI ZULAICHA", kelas:"X A", password:"mutiara20", nilaiPG:84, nilaiUraian:74.2, nilaiAkhir:81.0 },
+  { nis:"XA21", nama:"NAMIRA YASMINE CHAERRANY", kelas:"X A", password:"namira21", nilaiPG:56, nilaiUraian:80.0, nilaiAkhir:63.2 },
+  { nis:"XA22", nama:"NASYWA MAHDIYA KHANSA", kelas:"X A", password:"nasywa22", nilaiPG:80, nilaiUraian:80.8, nilaiAkhir:80.2 },
+  { nis:"XA23", nama:"NUR AIDA FINA ZAHRA", kelas:"X A", password:"nur23", nilaiPG:64, nilaiUraian:91.7, nilaiAkhir:72.3 },
+  { nis:"XA24", nama:"NURNAAFIDILAH MUQITAH", kelas:"X A", password:"nurnaafidilah24", nilaiPG:84, nilaiUraian:87.5, nilaiAkhir:85.0 },
+  { nis:"XA25", nama:"SABRINA 'IZZATUZ ZAHRY", kelas:"X A", password:"sabrina25", nilaiPG:80, nilaiUraian:83.3, nilaiAkhir:81.0 },
+  { nis:"XA26", nama:"SAJIDAN NAUFAL SHOFWAN AN-NURON", kelas:"X A", password:"sajidan26", nilaiPG:80, nilaiUraian:90.0, nilaiAkhir:83.0 },
+  { nis:"XA27", nama:"SAMUDRA AR-RIDHO HERIYANTO", kelas:"X A", password:"samudra27", nilaiPG:40, nilaiUraian:37.5, nilaiAkhir:39.2 },
+  { nis:"XA28", nama:"SATRIA HARITYA FAADHIL", kelas:"X A", password:"satria28", nilaiPG:44, nilaiUraian:46.7, nilaiAkhir:44.8 },
+  { nis:"XA29", nama:"SYIFA AQILAA FAUZIYYAH", kelas:"X A", password:"syifa29", nilaiPG:68, nilaiUraian:79.2, nilaiAkhir:71.3 },
+  { nis:"XA30", nama:"ULINNUHA AULIYA MUTHMAINNAH", kelas:"X A", password:"ulinnuha30", nilaiPG:68, nilaiUraian:61.7, nilaiAkhir:66.1 },
+  { nis:"XB01", nama:"ABIDAH HANIN NIDA", kelas:"X B", password:"abidah01", nilaiPG:60, nilaiUraian:46.7, nilaiAkhir:56.0 },
+  { nis:"XB02", nama:"AINI ULFATUZZAHRO", kelas:"X B", password:"aini02", nilaiPG:48, nilaiUraian:70.0, nilaiAkhir:54.6 },
+  { nis:"XB03", nama:"ANINDYA SWETA RULLYANDY", kelas:"X B", password:"anindya03", nilaiPG:80, nilaiUraian:83.3, nilaiAkhir:81.0 },
+  { nis:"XB04", nama:"ANNISA REGINA PUTRI", kelas:"X B", password:"annisa04", nilaiPG:84, nilaiUraian:63.3, nilaiAkhir:77.8 },
+  { nis:"XB05", nama:"ARFINA KUSUMA DEWI", kelas:"X B", password:"arfina05", nilaiPG:76, nilaiUraian:70.0, nilaiAkhir:74.2 },
+  { nis:"XB06", nama:"ARSHAVIN DZAKY SATRYA", kelas:"X B", password:"arshavin06", nilaiPG:68, nilaiUraian:70.0, nilaiAkhir:68.6 },
+  { nis:"XB07", nama:"AURELIA MUSTIKA SHARON", kelas:"X B", password:"aurelia07", nilaiPG:56, nilaiUraian:35.8, nilaiAkhir:49.9 },
+  { nis:"XB08", nama:"AZKA NABIIL QUTBI", kelas:"X B", password:"azka08", nilaiPG:80, nilaiUraian:60.8, nilaiAkhir:74.2 },
+  { nis:"XB09", nama:"DZAKIYAH NUR RAHMA", kelas:"X B", password:"dzakiyah09", nilaiPG:80, nilaiUraian:58.3, nilaiAkhir:73.5 },
+  { nis:"XB10", nama:"FADHIL IBRAHIM", kelas:"X B", password:"fadhil10", nilaiPG:52, nilaiUraian:57.5, nilaiAkhir:53.6 },
+  { nis:"XB11", nama:"GHEFIRA HATMANTI AL-MAGHFIRA", kelas:"X B", password:"ghefira11", nilaiPG:76, nilaiUraian:78.3, nilaiAkhir:76.7 },
+  { nis:"XB12", nama:"IZZATA DINA ARHAMA RACHMA", kelas:"X B", password:"izzata12", nilaiPG:64, nilaiUraian:66.7, nilaiAkhir:64.8 },
+  { nis:"XB13", nama:"KEYSA AYUDININGTYAS", kelas:"X B", password:"keysa13", nilaiPG:84, nilaiUraian:85.8, nilaiAkhir:84.5 },
+  { nis:"XB14", nama:"MUHAMMAD AYYASY KHOIRUNNAS", kelas:"X B", password:"muhammad14", nilaiPG:72, nilaiUraian:43.3, nilaiAkhir:63.4 },
+  { nis:"XB15", nama:"MUHAMMAD DHIAL APTA", kelas:"X B", password:"muhammad15", nilaiPG:48, nilaiUraian:45.8, nilaiAkhir:47.3 },
+  { nis:"XB16", nama:"NAFHISA THAHARA RAMADHANI", kelas:"X B", password:"nafhisa16", nilaiPG:64, nilaiUraian:70.0, nilaiAkhir:65.8 },
+  { nis:"XB17", nama:"NAJIDA FARAH AZ-ZAHRA", kelas:"X B", password:"najida17", nilaiPG:84, nilaiUraian:86.7, nilaiAkhir:84.8 },
+  { nis:"XB18", nama:"NEZIANDRA ALIFIAN ZAIDAN", kelas:"X B", password:"neziandra18", nilaiPG:80, nilaiUraian:70.0, nilaiAkhir:77.0 },
+  { nis:"XB19", nama:"NIKEISHA AMELIA SUKSESI", kelas:"X B", password:"nikeisha19", nilaiPG:80, nilaiUraian:77.5, nilaiAkhir:79.2 },
+  { nis:"XB20", nama:"RAIHAN ARDHIANSYAH", kelas:"X B", password:"raihan20", nilaiPG:52, nilaiUraian:54.2, nilaiAkhir:52.6 },
+  { nis:"XB21", nama:"RIDHO RAHMADHANI", kelas:"X B", password:"ridho21", nilaiPG:44, nilaiUraian:28.3, nilaiAkhir:39.3 },
+  { nis:"XB22", nama:"SANIA AZALIA NAUVALIANY", kelas:"X B", password:"sania22", nilaiPG:72, nilaiUraian:42.5, nilaiAkhir:63.1 },
+  { nis:"XB23", nama:"SYAHIDA SHOFWAN", kelas:"X B", password:"syahida23", nilaiPG:56, nilaiUraian:60.8, nilaiAkhir:57.4 },
+  { nis:"XB24", nama:"TSABITA DIVA CATTLEYA GIRI", kelas:"X B", password:"tsabita24", nilaiPG:32, nilaiUraian:64.2, nilaiAkhir:41.6 },
+  { nis:"XB25", nama:"VANIA NIRWASITA MAHARANI", kelas:"X B", password:"vania25", nilaiPG:80, nilaiUraian:70.0, nilaiAkhir:77.0 },
+  { nis:"XB26", nama:"WEDHARING RAHIMA PUTRI KAYANA", kelas:"X B", password:"wedharing26", nilaiPG:60, nilaiUraian:83.3, nilaiAkhir:67.0 },
+  { nis:"XB27", nama:"YASMINE NAJWA ZAAKIA", kelas:"X B", password:"yasmine27", nilaiPG:52, nilaiUraian:60.0, nilaiAkhir:54.4 },
+  { nis:"XB28", nama:"ZAKY WALY PRAKOSO", kelas:"X B", password:"zaky28", nilaiPG:24, nilaiUraian:35.8, nilaiAkhir:27.5 },
+  { nis:"XC01", nama:"ADILLA ALJAWZA ROHIMA", kelas:"X C", password:"adilla01", nilaiPG:64, nilaiUraian:78.3, nilaiAkhir:68.3 },
+  { nis:"XC02", nama:"ADZKA RIFQY SUBAGYO", kelas:"X C", password:"adzka02", nilaiPG:76, nilaiUraian:73.3, nilaiAkhir:75.2 },
+  { nis:"XC03", nama:"AGHA FAHLAVI", kelas:"X C", password:"agha03", nilaiPG:60, nilaiUraian:61.7, nilaiAkhir:60.5 },
+  { nis:"XC04", nama:"AHMAD BARDANUJABBAR SETIAWAN", kelas:"X C", password:"ahmad04", nilaiPG:64, nilaiUraian:45.8, nilaiAkhir:58.5 },
+  { nis:"XC05", nama:"AHMAD IKRAMUL HAFIZ", kelas:"X C", password:"ahmad05", nilaiPG:72, nilaiUraian:63.3, nilaiAkhir:69.4 },
+  { nis:"XC06", nama:"AISYAH NUR ZAHRA SUNARDI", kelas:"X C", password:"aisyah06", nilaiPG:52, nilaiUraian:31.7, nilaiAkhir:45.9 },
+  { nis:"XC07", nama:"ALIFIA RIZKY RAMADHANI", kelas:"X C", password:"alifia07", nilaiPG:64, nilaiUraian:58.3, nilaiAkhir:62.3 },
+  { nis:"XC08", nama:"ANANDA ROJA' NUR FADHIL", kelas:"X C", password:"ananda08", nilaiPG:88, nilaiUraian:63.3, nilaiAkhir:80.6 },
+  { nis:"XC09", nama:"ANDIN CIELO HIDAYAT", kelas:"X C", password:"andin09", nilaiPG:44, nilaiUraian:66.7, nilaiAkhir:50.8 },
+  { nis:"XC10", nama:"AULIA ROSYIDA NASYWA PUTRI", kelas:"X C", password:"aulia10", nilaiPG:52, nilaiUraian:64.2, nilaiAkhir:55.6 },
+  { nis:"XC11", nama:"AZKANA MIKHAYLA FAWNIA CALYA", kelas:"X C", password:"azkana11", nilaiPG:68, nilaiUraian:23.3, nilaiAkhir:54.6 },
+  { nis:"XC12", nama:"CHALISA RAFEYFA ZAHRANI", kelas:"X C", password:"chalisa12", nilaiPG:56, nilaiUraian:77.5, nilaiAkhir:62.4 },
+  { nis:"XC13", nama:"CHUMAYRO ALYA RUGHBATA", kelas:"X C", password:"chumayro13", nilaiPG:48, nilaiUraian:80.0, nilaiAkhir:57.6 },
+  { nis:"XC14", nama:"DANISHAVA KHALILLAH PUTRA ALIKA", kelas:"X C", password:"danishava14", nilaiPG:52, nilaiUraian:68.3, nilaiAkhir:56.9 },
+  { nis:"XC15", nama:"FAKHIRA RIFQA GASANI", kelas:"X C", password:"fakhira15", nilaiPG:72, nilaiUraian:34.2, nilaiAkhir:60.6 },
+  { nis:"XC16", nama:"FAUZIA AZ ZAHRA", kelas:"X C", password:"fauzia16", nilaiPG:64, nilaiUraian:43.3, nilaiAkhir:57.8 },
+  { nis:"XC17", nama:"FENDIRAKA ARSHAVIN", kelas:"X C", password:"fendiraka17", nilaiPG:56, nilaiUraian:70.0, nilaiAkhir:60.2 },
+  { nis:"XC18", nama:"GENDHIS ANJAWANI", kelas:"X C", password:"gendhis18", nilaiPG:60, nilaiUraian:48.3, nilaiAkhir:56.5 },
+  { nis:"XC19", nama:"HANA PANGESTU SEKARLANGIT", kelas:"X C", password:"hana19", nilaiPG:52, nilaiUraian:53.3, nilaiAkhir:52.4 },
+  { nis:"XC20", nama:"HANIN DHIYA PUTRI", kelas:"X C", password:"hanin20", nilaiPG:88, nilaiUraian:90.0, nilaiAkhir:88.6 },
+  { nis:"XC21", nama:"HISANAH ARTANTI RAFIFAH", kelas:"X C", password:"hisanah21", nilaiPG:64, nilaiUraian:74.2, nilaiAkhir:67.0 },
+  { nis:"XC22", nama:"M RAUF SAFARAZ", kelas:"X C", password:"m22", nilaiPG:68, nilaiUraian:65.8, nilaiAkhir:67.3 },
+  { nis:"XC23", nama:"MUHAMMAD FAREL AL GHIFARY", kelas:"X C", password:"muhammad23", nilaiPG:60, nilaiUraian:63.3, nilaiAkhir:61.0 },
+  { nis:"XC24", nama:"MUHAMMAD IQBAL AZZAHIR", kelas:"X C", password:"muhammad24", nilaiPG:60, nilaiUraian:42.5, nilaiAkhir:54.8 },
+  { nis:"XC25", nama:"NADIYA FITRI NURAINI", kelas:"X C", password:"nadiya25", nilaiPG:16, nilaiUraian:10.0, nilaiAkhir:14.2 },
+  { nis:"XC26", nama:"NAWRA BILQIIS OKTAYUSTA", kelas:"X C", password:"nawra26", nilaiPG:72, nilaiUraian:48.3, nilaiAkhir:64.9 },
+  { nis:"XC27", nama:"PASCAL ARYASUTA", kelas:"X C", password:"pascal27", nilaiPG:76, nilaiUraian:81.7, nilaiAkhir:77.7 },
+  { nis:"XC28", nama:"SAFIRA BILQIS ALKHANSA", kelas:"X C", password:"safira28", nilaiPG:80, nilaiUraian:63.3, nilaiAkhir:75.0 },
+  { nis:"XC29", nama:"VANIA BELLA QONITA", kelas:"X C", password:"vania29", nilaiPG:72, nilaiUraian:67.5, nilaiAkhir:70.7 },
+  { nis:"XC30", nama:"ZAHRA AULIA RAHMA", kelas:"X C", password:"zahra30", nilaiPG:44, nilaiUraian:61.7, nilaiAkhir:49.3 },
+  { nis:"XC31", nama:"ZALFA AYU NARISWARI", kelas:"X C", password:"zalfa31", nilaiPG:52, nilaiUraian:52.5, nilaiAkhir:52.1 },
+  { nis:"XC32", nama:"ZALFA NAJLA NUR PRAYITNO", kelas:"X C", password:"zalfa32", nilaiPG:68, nilaiUraian:80.8, nilaiAkhir:71.8 },
+  { nis:"XC33", nama:"ZULFA NADIA ALDIS", kelas:"X C", password:"zulfa33", nilaiPG:64, nilaiUraian:92.5, nilaiAkhir:72.5 },
+  { nis:"XD01", nama:"ACHAVA JAVAS NARARYA", kelas:"X D", password:"achava01", nilaiPG:56, nilaiUraian:36.7, nilaiAkhir:50.2 },
+  { nis:"XD02", nama:"AHMAD NUURUS SHOLICHIN", kelas:"X D", password:"ahmad02", nilaiPG:80, nilaiUraian:48.3, nilaiAkhir:70.5 },
+  { nis:"XD03", nama:"AIYLA RAMADHANI", kelas:"X D", password:"aiyla03", nilaiPG:60, nilaiUraian:42.5, nilaiAkhir:54.8 },
+  { nis:"XD04", nama:"ALMA ZAHRAH HISYMATA", kelas:"X D", password:"alma04", nilaiPG:80, nilaiUraian:61.7, nilaiAkhir:74.5 },
+  { nis:"XD05", nama:"ALMIRA LISTUHAYU WARDANI", kelas:"X D", password:"almira05", nilaiPG:84, nilaiUraian:75.0, nilaiAkhir:81.3 },
+  { nis:"XD06", nama:"ANGGITA KHAIRUNNISA", kelas:"X D", password:"anggita06", nilaiPG:84, nilaiUraian:81.7, nilaiAkhir:83.3 },
+  { nis:"XD07", nama:"ASRI AYKA NAFI'AH", kelas:"X D", password:"asri07", nilaiPG:52, nilaiUraian:68.3, nilaiAkhir:56.9 },
+  { nis:"XD08", nama:"AZA FATIHAH AZ-ZAHRA", kelas:"X D", password:"aza08", nilaiPG:20, nilaiUraian:40.0, nilaiAkhir:26.0 },
+  { nis:"XD09", nama:"AZKA DASPINO SEPTIAN FIDYATAMA", kelas:"X D", password:"azka09", nilaiPG:80, nilaiUraian:49.2, nilaiAkhir:70.8 },
+  { nis:"XD10", nama:"DEWI FARRAH SYAHIDA", kelas:"X D", password:"dewi10", nilaiPG:64, nilaiUraian:55.0, nilaiAkhir:61.3 },
+  { nis:"XD11", nama:"ESHAN FAEYZA DHARMAPUTRA", kelas:"X D", password:"eshan11", nilaiPG:80, nilaiUraian:71.7, nilaiAkhir:77.5 },
+  { nis:"XD12", nama:"EVAN HAARITS SASONGKO", kelas:"X D", password:"evan12", nilaiPG:80, nilaiUraian:68.3, nilaiAkhir:76.5 },
+  { nis:"XD13", nama:"FAEZYA ABHINAYA INDISTI", kelas:"X D", password:"faezya13", nilaiPG:48, nilaiUraian:17.5, nilaiAkhir:38.8 },
+  { nis:"XD14", nama:"FAJAR MAS RAMADHAN", kelas:"X D", password:"fajar14", nilaiPG:76, nilaiUraian:55.0, nilaiAkhir:69.7 },
+  { nis:"XD15", nama:"JORDAN IRSYAD AL FAUZY", kelas:"X D", password:"jordan15", nilaiPG:88, nilaiUraian:59.2, nilaiAkhir:79.3 },
+  { nis:"XD16", nama:"KANAYA MAILINA MAHARANI SUDJATMIKO", kelas:"X D", password:"kanaya16", nilaiPG:44, nilaiUraian:54.2, nilaiAkhir:47.0 },
+  { nis:"XD17", nama:"LATIFA HANUM", kelas:"X D", password:"latifa17", nilaiPG:72, nilaiUraian:88.3, nilaiAkhir:76.9 },
+  { nis:"XD18", nama:"MAYASYA SYEKHA AZALIA", kelas:"X D", password:"mayasya18", nilaiPG:76, nilaiUraian:65.8, nilaiAkhir:72.9 },
+  { nis:"XD19", nama:"MOHAMMAD RAFFA RIZQULLAH SIGIT", kelas:"X D", password:"mohammad19", nilaiPG:84, nilaiUraian:90.8, nilaiAkhir:86.0 },
+  { nis:"XD20", nama:"MUHAMMAD MAULIDA ABIM KURNIA", kelas:"X D", password:"muhammad20", nilaiPG:52, nilaiUraian:45.8, nilaiAkhir:50.1 },
+  { nis:"XD21", nama:"MUHAMMAD SHIDQI AL FATIH", kelas:"X D", password:"muhammad21", nilaiPG:72, nilaiUraian:40.8, nilaiAkhir:62.6 },
+  { nis:"XD22", nama:"MYIESHA RADMILA PRIBADI", kelas:"X D", password:"myiesha22", nilaiPG:84, nilaiUraian:86.7, nilaiAkhir:84.8 },
+  { nis:"XD23", nama:"NAIFAH SANY PUTRI", kelas:"X D", password:"naifah23", nilaiPG:56, nilaiUraian:43.3, nilaiAkhir:52.2 },
+  { nis:"XD24", nama:"NAILA ABIYYAH", kelas:"X D", password:"naila24", nilaiPG:68, nilaiUraian:42.5, nilaiAkhir:60.3 },
+  { nis:"XD25", nama:"NAZWA AULIA RAHMANIA", kelas:"X D", password:"nazwa25", nilaiPG:48, nilaiUraian:25.8, nilaiAkhir:41.3 },
+  { nis:"XD26", nama:"NOVITA NISA HUMAIRA", kelas:"X D", password:"novita26", nilaiPG:60, nilaiUraian:70.0, nilaiAkhir:63.0 },
+  { nis:"XD27", nama:"RAFIFAH SALSABILA PUTRI SEKARSARI", kelas:"X D", password:"rafifah27", nilaiPG:84, nilaiUraian:71.7, nilaiAkhir:80.3 },
+  { nis:"XD28", nama:"RO'FAH ZAHROTUN NISA", kelas:"X D", password:"rofah28", nilaiPG:48, nilaiUraian:76.7, nilaiAkhir:56.6 },
+  { nis:"XD29", nama:"SALSABILA RIFKA KHOIRUNNISA", kelas:"X D", password:"salsabila29", nilaiPG:84, nilaiUraian:95.8, nilaiAkhir:87.5 },
+  { nis:"XD30", nama:"SIMDAN KENTARO MINORU", kelas:"X D", password:"simdan30", nilaiPG:36, nilaiUraian:35.8, nilaiAkhir:36.0 },
+  { nis:"XD31", nama:"TIA DEFITAYANA", kelas:"X D", password:"tia31", nilaiPG:52, nilaiUraian:58.3, nilaiAkhir:53.9 },
+  { nis:"XD32", nama:"ZAHRA AURELLINNISA", kelas:"X D", password:"zahra32", nilaiPG:76, nilaiUraian:72.5, nilaiAkhir:74.9 },
+  { nis:"XE01", nama:"ACHMAD FAKHRI MAULANA", kelas:"X E", password:"achmad01", nilaiPG:68, nilaiUraian:73.3, nilaiAkhir:69.6 },
+  { nis:"XE02", nama:"ALIF AZRA ABRAR", kelas:"X E", password:"alif02", nilaiPG:48, nilaiUraian:37.5, nilaiAkhir:44.8 },
+  { nis:"XE03", nama:"ASHA RAMADHANI PUTRI ANWARI", kelas:"X E", password:"asha03", nilaiPG:84, nilaiUraian:78.3, nilaiAkhir:82.3 },
+  { nis:"XE04", nama:"ATANIA KAYISA RAHMA", kelas:"X E", password:"atania04", nilaiPG:84, nilaiUraian:70.0, nilaiAkhir:79.8 },
+  { nis:"XE05", nama:"AUFA LUTHFI ZULFARIYANTO", kelas:"X E", password:"aufa05", nilaiPG:64, nilaiUraian:42.5, nilaiAkhir:57.5 },
+  { nis:"XE06", nama:"AZZAIDA QANITATUL 'ATHIFAH", kelas:"X E", password:"azzaida06", nilaiPG:56, nilaiUraian:70.0, nilaiAkhir:60.2 },
+  { nis:"XE07", nama:"FAJRIA DINI SAFARINI RENUAT", kelas:"X E", password:"fajria07", nilaiPG:76, nilaiUraian:81.7, nilaiAkhir:77.7 },
+  { nis:"XE08", nama:"FATHINA HANIYAH ZAHIDA", kelas:"X E", password:"fathina08", nilaiPG:80, nilaiUraian:60.8, nilaiAkhir:74.2 },
+  { nis:"XE09", nama:"HANIFAH NURSYIFA AR RASYIDAH", kelas:"X E", password:"hanifah09", nilaiPG:44, nilaiUraian:55.8, nilaiAkhir:47.5 },
+  { nis:"XE10", nama:"HASNA HUMAIRA ZAKKIYATULLAH", kelas:"X E", password:"hasna10", nilaiPG:68, nilaiUraian:60.0, nilaiAkhir:65.6 },
+  { nis:"XE11", nama:"INDAH KHAIRUNNISA DEWI", kelas:"X E", password:"indah11", nilaiPG:28, nilaiUraian:46.7, nilaiAkhir:33.6 },
+  { nis:"XE12", nama:"INDI SALWA ZAHRINA", kelas:"X E", password:"indi12", nilaiPG:88, nilaiUraian:91.7, nilaiAkhir:89.1 },
+  { nis:"XE13", nama:"KAHLA NAJMA GITA KIRANA", kelas:"X E", password:"kahla13", nilaiPG:72, nilaiUraian:46.7, nilaiAkhir:64.4 },
+  { nis:"XE14", nama:"KALYA VIDYA PRASASYA", kelas:"X E", password:"kalya14", nilaiPG:80, nilaiUraian:59.2, nilaiAkhir:73.8 },
+  { nis:"XE15", nama:"LAILI JANNAH AL MAQWA", kelas:"X E", password:"laili15", nilaiPG:72, nilaiUraian:66.7, nilaiAkhir:70.4 },
+  { nis:"XE16", nama:"LINGGA HABIB MAHARDIKA", kelas:"X E", password:"lingga16", nilaiPG:76, nilaiUraian:56.7, nilaiAkhir:70.2 },
+  { nis:"XE17", nama:"MUHAMMAD SYAFIQ MIFTAHUL HUDA", kelas:"X E", password:"muhammad17", nilaiPG:84, nilaiUraian:65.8, nilaiAkhir:78.5 },
+  { nis:"XE18", nama:"NABILA ZAHRA ISKANDAR", kelas:"X E", password:"nabila18", nilaiPG:52, nilaiUraian:51.7, nilaiAkhir:51.9 },
+  { nis:"XE19", nama:"NAQIB AHYAR DHIAUL HASSAN", kelas:"X E", password:"naqib19", nilaiPG:88, nilaiUraian:79.2, nilaiAkhir:85.3 },
+  { nis:"XE20", nama:"NAURA FATCHIYA ABDILLAH", kelas:"X E", password:"naura20", nilaiPG:48, nilaiUraian:58.3, nilaiAkhir:51.1 },
+  { nis:"XE21", nama:"NOOR HAYATUL FAUZIYAH", kelas:"X E", password:"noor21", nilaiPG:84, nilaiUraian:78.3, nilaiAkhir:82.3 },
+  { nis:"XE22", nama:"RAFI'UN NAJA SETIAWAN", kelas:"X E", password:"rafiun22", nilaiPG:68, nilaiUraian:26.7, nilaiAkhir:55.6 },
+  { nis:"XE23", nama:"RAFIF FADHIEL AKMA YUDIANT", kelas:"X E", password:"rafif23", nilaiPG:88, nilaiUraian:80.0, nilaiAkhir:85.6 },
+  { nis:"XE24", nama:"RINANDA DWI ASTIKA", kelas:"X E", password:"rinanda24", nilaiPG:44, nilaiUraian:35.8, nilaiAkhir:41.5 },
+  { nis:"XE25", nama:"RIZQI ALGHIFARI ZAIDAN", kelas:"X E", password:"rizqi25", nilaiPG:28, nilaiUraian:15.8, nilaiAkhir:24.3 },
+  { nis:"XE26", nama:"ROSE SHEILA HARUN TUNGGA DEWI", kelas:"X E", password:"rose26", nilaiPG:88, nilaiUraian:75.0, nilaiAkhir:84.1 },
+  { nis:"XE27", nama:"SHAFA KAMILA ZULFA", kelas:"X E", password:"shafa27", nilaiPG:20, nilaiUraian:24.2, nilaiAkhir:21.2 },
+  { nis:"XE28", nama:"SHAFA KHAIRUNNISA", kelas:"X E", password:"shafa28", nilaiPG:44, nilaiUraian:17.5, nilaiAkhir:36.0 },
+  { nis:"XE29", nama:"SULCHAN AFNAN ROSYADI", kelas:"X E", password:"sulchan29", nilaiPG:36, nilaiUraian:54.2, nilaiAkhir:41.5 },
+  { nis:"XE30", nama:"TIARA ARUM AZZAHRA", kelas:"X E", password:"tiara30", nilaiPG:56, nilaiUraian:65.8, nilaiAkhir:58.9 },
+  { nis:"XE31", nama:"TSABIT FAWWAZ AHMAD", kelas:"X E", password:"tsabit31", nilaiPG:80, nilaiUraian:42.5, nilaiAkhir:68.8 },
+  { nis:"XE32", nama:"ZAIDAN FAIDHURRAHMAN HANAFIAH", kelas:"X E", password:"zaidan32", nilaiPG:72, nilaiUraian:71.7, nilaiAkhir:71.9 },
+  { nis:"XF01", nama:"ADRIAN MAULANA AL GHAFFAAR", kelas:"X F", password:"adrian01", nilaiPG:88, nilaiUraian:91.7, nilaiAkhir:89.1 },
+  { nis:"XF02", nama:"ALIFA NARESWARI NUR FAIZAH", kelas:"X F", password:"alifa02", nilaiPG:68, nilaiUraian:73.3, nilaiAkhir:69.6 },
+  { nis:"XF03", nama:"ANINDYA LATHIFATUL KIRANI BASUKI", kelas:"X F", password:"anindya03", nilaiPG:52, nilaiUraian:50.8, nilaiAkhir:51.6 },
+  { nis:"XF04", nama:"ANISYA PUTRI HARUNI", kelas:"X F", password:"anisya04", nilaiPG:80, nilaiUraian:45.0, nilaiAkhir:69.5 },
+  { nis:"XF05", nama:"ASHRY QINANDIRA", kelas:"X F", password:"ashry05", nilaiPG:40, nilaiUraian:16.7, nilaiAkhir:33.0 },
+  { nis:"XF06", nama:"AULIA NUZULUL KARIM ISNARDI", kelas:"X F", password:"aulia06", nilaiPG:80, nilaiUraian:60.8, nilaiAkhir:74.2 },
+  { nis:"XF07", nama:"AYUDHYA SALMA AZZAHRA", kelas:"X F", password:"ayudhya07", nilaiPG:72, nilaiUraian:58.3, nilaiAkhir:67.9 },
+  { nis:"XF08", nama:"BAGUS WIDAGDO", kelas:"X F", password:"bagus08", nilaiPG:52, nilaiUraian:44.2, nilaiAkhir:49.6 },
+  { nis:"XF09", nama:"GUSTI ADIB AHMED KAFIN", kelas:"X F", password:"gusti09", nilaiPG:40, nilaiUraian:27.5, nilaiAkhir:36.2 },
+  { nis:"XF10", nama:"ISA BERLIAN KARIM ANWAR BENZEMA", kelas:"X F", password:"isa10", nilaiPG:52, nilaiUraian:50.0, nilaiAkhir:51.4 },
+  { nis:"XF11", nama:"KIANDRA ADNAN SAMUDRA", kelas:"X F", password:"kiandra11", nilaiPG:72, nilaiUraian:15.0, nilaiAkhir:54.9 },
+  { nis:"XF12", nama:"MAHRUS DHIYA AL IRSYAD", kelas:"X F", password:"mahrus12", nilaiPG:76, nilaiUraian:25.0, nilaiAkhir:60.7 },
+  { nis:"XF13", nama:"MELYSA AMILA SHALIHAN", kelas:"X F", password:"melysa13", nilaiPG:60, nilaiUraian:39.2, nilaiAkhir:53.8 },
+  { nis:"XF14", nama:"MOKSARANDU NAWA", kelas:"X F", password:"moksarandu14", nilaiPG:80, nilaiUraian:85.0, nilaiAkhir:81.5 },
+  { nis:"XF15", nama:"MUFLIKHATUL AZKIA", kelas:"X F", password:"muflikhatul15", nilaiPG:84, nilaiUraian:89.2, nilaiAkhir:85.5 },
+  { nis:"XF16", nama:"MUHAMMAD ALIF PRANANDA", kelas:"X F", password:"muhammad16", nilaiPG:64, nilaiUraian:11.7, nilaiAkhir:48.3 },
+  { nis:"XF17", nama:"NAFEESA RAMADHANIA BAHRUN", kelas:"X F", password:"nafeesa17", nilaiPG:36, nilaiUraian:60.0, nilaiAkhir:43.2 },
+  { nis:"XF18", nama:"NAKEYSHA ELFARETTA ZIZI", kelas:"X F", password:"nakeysha18", nilaiPG:44, nilaiUraian:49.2, nilaiAkhir:45.5 },
+  { nis:"XF19", nama:"QONITA TAFI ZAHRAH", kelas:"X F", password:"qonita19", nilaiPG:56, nilaiUraian:40.0, nilaiAkhir:51.2 },
+  { nis:"XF20", nama:"RAAHIL KARIMA GHINA", kelas:"X F", password:"raahil20", nilaiPG:72, nilaiUraian:60.0, nilaiAkhir:68.4 },
+  { nis:"XF21", nama:"RAFI AHZA HELMI", kelas:"X F", password:"rafi21", nilaiPG:32, nilaiUraian:37.5, nilaiAkhir:33.6 },
+  { nis:"XF22", nama:"RORO SEKAR", kelas:"X F", password:"roro22", nilaiPG:52, nilaiUraian:48.3, nilaiAkhir:50.9 },
+  { nis:"XF23", nama:"SYEFINA ASHFA ASHFIYAA'", kelas:"X F", password:"syefina23", nilaiPG:72, nilaiUraian:30.8, nilaiAkhir:59.6 },
+  { nis:"XF24", nama:"TSALTSA GHINA AFRIZA HIDAYAT", kelas:"X F", password:"tsaltsa24", nilaiPG:60, nilaiUraian:56.7, nilaiAkhir:59.0 },
+  { nis:"XF25", nama:"WILDAN JATI ATMAJA", kelas:"X F", password:"wildan25", nilaiPG:72, nilaiUraian:37.5, nilaiAkhir:61.6 },
+  { nis:"XF26", nama:"YERVANT FAEYZA BINTANG PRAKOSA", kelas:"X F", password:"yervant26", nilaiPG:40, nilaiUraian:54.2, nilaiAkhir:44.2 },
+  { nis:"XF27", nama:"ZAHRA AYU NOVITASARI", kelas:"X F", password:"zahra27", nilaiPG:60, nilaiUraian:47.5, nilaiAkhir:56.2 },
+  { nis:"XF28", nama:"ZALFA ADELIA ABYANA", kelas:"X F", password:"zalfa28", nilaiPG:36, nilaiUraian:33.3, nilaiAkhir:35.2 },
+  { nis:"XF29", nama:"ZIDAN AZKA AL FAIRUZ", kelas:"X F", password:"zidan29", nilaiPG:48, nilaiUraian:39.2, nilaiAkhir:45.3 },
+  { nis:"XF30", nama:"ZIVANYA LETISYA NORA INDRAYA", kelas:"X F", password:"zivanya30", nilaiPG:52, nilaiUraian:40.0, nilaiAkhir:48.4 },
+  { nis:"XG01", nama:"AISYAH ARIFAH ARIMBI", kelas:"X G", password:"aisyah01", nilaiPG:84, nilaiUraian:68.3, nilaiAkhir:79.3 },
+  { nis:"XG02", nama:"AL MIRA MAHESWARI", kelas:"X G", password:"al02", nilaiPG:60, nilaiUraian:65.8, nilaiAkhir:61.8 },
+  { nis:"XG03", nama:"AZIZAH GHINA SAUSAN", kelas:"X G", password:"azizah03", nilaiPG:52, nilaiUraian:36.7, nilaiAkhir:47.4 },
+  { nis:"XG04", nama:"BILQIES REGITA DEWI NUR SYAFI'I", kelas:"X G", password:"bilqies04", nilaiPG:48, nilaiUraian:54.2, nilaiAkhir:49.8 },
+  { nis:"XG05", nama:"DHIAVEPA NARARYA AGNAPUTRA", kelas:"X G", password:"dhiavepa05", nilaiPG:52, nilaiUraian:36.7, nilaiAkhir:47.4 },
+  { nis:"XG06", nama:"DINDA OLIVIA", kelas:"X G", password:"dinda06", nilaiPG:64, nilaiUraian:34.2, nilaiAkhir:55.0 },
+  { nis:"XG07", nama:"FACHRY SYAUQI FAWWAZ", kelas:"X G", password:"fachry07", nilaiPG:72, nilaiUraian:81.7, nilaiAkhir:74.9 },
+  { nis:"XG08", nama:"IZUNI HAKIMI", kelas:"X G", password:"izuni08", nilaiPG:52, nilaiUraian:33.3, nilaiAkhir:46.4 },
+  { nis:"XG09", nama:"KHAIRA NUZHA NUR KAMILA", kelas:"X G", password:"khaira09", nilaiPG:76, nilaiUraian:65.0, nilaiAkhir:72.7 },
+  { nis:"XG10", nama:"KHANSA KHAIRUNNISA", kelas:"X G", password:"khansa10", nilaiPG:48, nilaiUraian:61.7, nilaiAkhir:52.1 },
+  { nis:"XG11", nama:"KHANSA SENDANG ARUM PINAYUNGAN", kelas:"X G", password:"khansa11", nilaiPG:64, nilaiUraian:80.8, nilaiAkhir:69.0 },
+  { nis:"XG12", nama:"KINAR KEANDRA MAHARANI", kelas:"X G", password:"kinar12", nilaiPG:68, nilaiUraian:61.7, nilaiAkhir:66.1 },
+  { nis:"XG13", nama:"M BAFADHAL DANARAHZA", kelas:"X G", password:"m13", nilaiPG:52, nilaiUraian:37.5, nilaiAkhir:47.6 },
+  { nis:"XG14", nama:"MAKARIM WIBISONO", kelas:"X G", password:"makarim14", nilaiPG:20, nilaiUraian:10.8, nilaiAkhir:17.2 },
+  { nis:"XG15", nama:"MUHAMMAD ARUJ ARASY MULYA", kelas:"X G", password:"muhammad15", nilaiPG:60, nilaiUraian:40.8, nilaiAkhir:54.2 },
+  { nis:"XG16", nama:"MUHAMMAD DZULKARNAEN HASAN", kelas:"X G", password:"muhammad16", nilaiPG:52, nilaiUraian:64.2, nilaiAkhir:55.6 },
+  { nis:"XG17", nama:"MUHAMMAD FAUZAN HAFIDZ WICAKSONO", kelas:"X G", password:"muhammad17", nilaiPG:64, nilaiUraian:64.2, nilaiAkhir:64.0 },
+  { nis:"XG18", nama:"MUHAMMAD YUSUF DAMARA", kelas:"X G", password:"muhammad18", nilaiPG:92, nilaiUraian:42.5, nilaiAkhir:77.1 },
+  { nis:"XG19", nama:"MUHAMMAD ZUHAN YASAVIE", kelas:"X G", password:"muhammad19", nilaiPG:60, nilaiUraian:31.7, nilaiAkhir:51.5 },
+  { nis:"XG20", nama:"NABILA NIKMAH AZIZA", kelas:"X G", password:"nabila20", nilaiPG:68, nilaiUraian:57.5, nilaiAkhir:64.8 },
+  { nis:"XG21", nama:"NADA NABILA SHAFFA", kelas:"X G", password:"nada21", nilaiPG:68, nilaiUraian:76.7, nilaiAkhir:70.6 },
+  { nis:"XG22", nama:"NASYWA AISY ROSYADA", kelas:"X G", password:"nasywa22", nilaiPG:60, nilaiUraian:50.0, nilaiAkhir:57.0 },
+  { nis:"XG23", nama:"NAUFA", kelas:"X G", password:"naufa23", nilaiPG:64, nilaiUraian:61.7, nilaiAkhir:63.3 },
+  { nis:"XG24", nama:"NAVISA MULIA ARIANI", kelas:"X G", password:"navisa24", nilaiPG:40, nilaiUraian:28.3, nilaiAkhir:36.5 },
+  { nis:"XG25", nama:"NURUL NAJMA KARTIKA", kelas:"X G", password:"nurul25", nilaiPG:56, nilaiUraian:60.8, nilaiAkhir:57.4 },
+  { nis:"XG26", nama:"RAHMA MUFLIHATUS TSANIYYAH", kelas:"X G", password:"rahma26", nilaiPG:48, nilaiUraian:34.2, nilaiAkhir:43.8 },
+  { nis:"XG27", nama:"RASHIF AZKA MU'TASHIM", kelas:"X G", password:"rashif27", nilaiPG:84, nilaiUraian:43.3, nilaiAkhir:71.8 },
+  { nis:"XG28", nama:"SAFFANA MUFLIHAH BAHIJ", kelas:"X G", password:"saffana28", nilaiPG:76, nilaiUraian:86.7, nilaiAkhir:79.2 },
+  { nis:"XG29", nama:"SASKIA DAMARA PUTRI", kelas:"X G", password:"saskia29", nilaiPG:24, nilaiUraian:29.2, nilaiAkhir:25.5 },
+  { nis:"XG30", nama:"ZAHWA APRILIYANTI KRISDA", kelas:"X G", password:"zahwa30", nilaiPG:40, nilaiUraian:18.3, nilaiAkhir:33.5 },
+  { nis:"XG31", nama:"ZHAFIRA FARANNISA MAHESWARI", kelas:"X G", password:"zhafira31", nilaiPG:36, nilaiUraian:44.2, nilaiAkhir:38.4 },
+  { nis:"XG32", nama:"ZULFA FADLIYAH", kelas:"X G", password:"zulfa32", nilaiPG:72, nilaiUraian:76.7, nilaiAkhir:73.4 },
+  { nis:"XG33", nama:"ZULHILMI FADHIRRAHMAN", kelas:"X G", password:"zulhilmi33", nilaiPG:64, nilaiUraian:56.7, nilaiAkhir:61.8 },
+  { nis:"XH01", nama:"AINDAMARA FARRAAS EL TAQIY", kelas:"X H", password:"aindamara01", nilaiPG:20, nilaiUraian:46.7, nilaiAkhir:28.0 },
+  { nis:"XH02", nama:"AISARA LAKSHITA PUTRI", kelas:"X H", password:"aisara02", nilaiPG:48, nilaiUraian:61.7, nilaiAkhir:52.1 },
+  { nis:"XH03", nama:"ALYA AHZA NADIFA", kelas:"X H", password:"alya03", nilaiPG:36, nilaiUraian:21.7, nilaiAkhir:31.7 },
+  { nis:"XH04", nama:"ANINDITA KIRANIA ISMUN", kelas:"X H", password:"anindita04", nilaiPG:32, nilaiUraian:22.5, nilaiAkhir:29.1 },
+  { nis:"XH05", nama:"ARKAN ABHISTA DJULIANO", kelas:"X H", password:"arkan05", nilaiPG:36, nilaiUraian:10.0, nilaiAkhir:28.2 },
+  { nis:"XH06", nama:"AYESHA KHAIRA PUTERI", kelas:"X H", password:"ayesha06", nilaiPG:28, nilaiUraian:8.3, nilaiAkhir:22.1 },
+  { nis:"XH07", nama:"DINI MAULIDA SHALIKHAH", kelas:"X H", password:"dini07", nilaiPG:72, nilaiUraian:75.0, nilaiAkhir:72.9 },
+  { nis:"XH08", nama:"FADILLAH KAYLANISA MASRUKHAN", kelas:"X H", password:"fadillah08", nilaiPG:40, nilaiUraian:54.2, nilaiAkhir:44.2 },
+  { nis:"XH09", nama:"FEBRI TRI WAHYUNI", kelas:"X H", password:"febri09", nilaiPG:32, nilaiUraian:13.3, nilaiAkhir:26.4 },
+  { nis:"XH10", nama:"GHOZZA MA AGHRASETRA", kelas:"X H", password:"ghozza10", nilaiPG:76, nilaiUraian:62.5, nilaiAkhir:71.9 },
+  { nis:"XH11", nama:"HAFIZH SAIFURRAHMAN", kelas:"X H", password:"hafizh11", nilaiPG:24, nilaiUraian:13.3, nilaiAkhir:20.8 },
+  { nis:"XH12", nama:"HANUM KHALISA FASYA", kelas:"X H", password:"hanum12", nilaiPG:72, nilaiUraian:81.7, nilaiAkhir:74.9 },
+  { nis:"XH13", nama:"KALILA ZAHRA KHAIRUN NISA'", kelas:"X H", password:"kalila13", nilaiPG:48, nilaiUraian:20.0, nilaiAkhir:39.6 },
+  { nis:"XH14", nama:"KALLISTA ZAHRA MUHAROMI MAHFUDZAH", kelas:"X H", password:"kallista14", nilaiPG:32, nilaiUraian:30.8, nilaiAkhir:31.6 },
+  { nis:"XH15", nama:"LANTAR RAMADHAN", kelas:"X H", password:"lantar15", nilaiPG:40, nilaiUraian:31.7, nilaiAkhir:37.5 },
+  { nis:"XH16", nama:"M.FARHAN ALGHIFARI", kelas:"X H", password:"mfarhan16", nilaiPG:48, nilaiUraian:57.5, nilaiAkhir:50.8 },
+  { nis:"XH17", nama:"MUHAMMAD AZHAR FIRAS", kelas:"X H", password:"muhammad17", nilaiPG:28, nilaiUraian:10.8, nilaiAkhir:22.8 },
+  { nis:"XH18", nama:"MUHAMMAD IHSAN KUSDINANTORO", kelas:"X H", password:"muhammad18", nilaiPG:80, nilaiUraian:24.2, nilaiAkhir:63.2 },
+  { nis:"XH19", nama:"MUHAMMAD NUR AIMAN BUKHORI", kelas:"X H", password:"muhammad19", nilaiPG:24, nilaiUraian:25.0, nilaiAkhir:24.3 },
+  { nis:"XH20", nama:"MUHAMMAD SYARIEF IMADUDDIN", kelas:"X H", password:"muhammad20", nilaiPG:48, nilaiUraian:23.3, nilaiAkhir:40.6 },
+  { nis:"XH21", nama:"NASYIFA AINUN ROHMA", kelas:"X H", password:"nasyifa21", nilaiPG:44, nilaiUraian:60.8, nilaiAkhir:49.0 },
+  { nis:"XH22", nama:"NASYWA PUTRI ZAHRANI", kelas:"X H", password:"nasywa22", nilaiPG:32, nilaiUraian:35.8, nilaiAkhir:33.1 },
+  { nis:"XH23", nama:"RAHIL ZUHROTUL MAWADDAH", kelas:"X H", password:"rahil23", nilaiPG:56, nilaiUraian:45.8, nilaiAkhir:52.9 },
+  { nis:"XH24", nama:"REVALANA DYANING PRIBADI", kelas:"X H", password:"revalana24", nilaiPG:52, nilaiUraian:72.5, nilaiAkhir:58.1 },
+  { nis:"XH25", nama:"SABIQ AHMAD", kelas:"X H", password:"sabiq25", nilaiPG:36, nilaiUraian:26.7, nilaiAkhir:33.2 },
+  { nis:"XH26", nama:"SEKAR ISTY PARAMITHA NUGROHO", kelas:"X H", password:"sekar26", nilaiPG:80, nilaiUraian:85.0, nilaiAkhir:81.5 },
+  { nis:"XH27", nama:"SELIMA DARTYA CAHYA PILIANG", kelas:"X H", password:"selima27", nilaiPG:36, nilaiUraian:31.7, nilaiAkhir:34.7 },
+  { nis:"XH28", nama:"SUCI SYARIFAH", kelas:"X H", password:"suci28", nilaiPG:80, nilaiUraian:88.3, nilaiAkhir:82.5 },
+  { nis:"XH29", nama:"SYIFA AUFIA", kelas:"X H", password:"syifa29", nilaiPG:72, nilaiUraian:44.2, nilaiAkhir:63.6 },
+  { nis:"XH30", nama:"WIRAKA SATRIA ALI YAFI", kelas:"X H", password:"wiraka30", nilaiPG:76, nilaiUraian:52.5, nilaiAkhir:68.9 },
+  { nis:"XR01", nama:"ADEL KHOIRUNNISA ANNAFI", kelas:"X R", password:"adel01", nilaiPG:76, nilaiUraian:69.2, nilaiAkhir:73.9 },
+  { nis:"XR02", nama:"ADLINA ARISKA LAYANATUSSIFA", kelas:"X R", password:"adlina02", nilaiPG:64, nilaiUraian:70.8, nilaiAkhir:66.0 },
+  { nis:"XR03", nama:"ADZKIYA AFNY AFIFATUNNISA", kelas:"X R", password:"adzkiya03", nilaiPG:68, nilaiUraian:70.0, nilaiAkhir:68.6 },
+  { nis:"XR04", nama:"AHMAD SAHAL MAHFUDZ ARROQIY", kelas:"X R", password:"ahmad04", nilaiPG:72, nilaiUraian:72.5, nilaiAkhir:72.2 },
+  { nis:"XR05", nama:"AINUN MAHYA LUTHFIA", kelas:"X R", password:"ainun05", nilaiPG:64, nilaiUraian:20.0, nilaiAkhir:50.8 },
+  { nis:"XR06", nama:"ALVINO LISTIAWAN PUTRA", kelas:"X R", password:"alvino06", nilaiPG:60, nilaiUraian:57.5, nilaiAkhir:59.2 },
+  { nis:"XR07", nama:"AMIRA NUR HASANAH", kelas:"X R", password:"amira07", nilaiPG:52, nilaiUraian:54.2, nilaiAkhir:52.6 },
+  { nis:"XR08", nama:"DIVANY SEKAR AYU NIRBITA AMRI", kelas:"X R", password:"divany08", nilaiPG:80, nilaiUraian:70.8, nilaiAkhir:77.2 },
+  { nis:"XR09", nama:"FARAH HILDA EFENDI", kelas:"X R", password:"farah09", nilaiPG:28, nilaiUraian:28.3, nilaiAkhir:28.1 },
+  { nis:"XR10", nama:"FIDA' MAZAYA", kelas:"X R", password:"fida10", nilaiPG:52, nilaiUraian:54.2, nilaiAkhir:52.6 },
+  { nis:"XR11", nama:"FISABILLA DHIYA AZZAHRA", kelas:"X R", password:"fisabilla11", nilaiPG:68, nilaiUraian:35.8, nilaiAkhir:58.3 },
+  { nis:"XR12", nama:"FITRI KHAIRUNNISA", kelas:"X R", password:"fitri12", nilaiPG:80, nilaiUraian:85.0, nilaiAkhir:81.5 },
+  { nis:"XR13", nama:"GALANG PERSADA", kelas:"X R", password:"galang13", nilaiPG:72, nilaiUraian:64.2, nilaiAkhir:69.7 },
+  { nis:"XR14", nama:"GENDHIS AZKA KHUMAIRA", kelas:"X R", password:"gendhis14", nilaiPG:80, nilaiUraian:42.5, nilaiAkhir:68.8 },
+  { nis:"XR15", nama:"GISSELA GITA LARASSATI", kelas:"X R", password:"gissela15", nilaiPG:56, nilaiUraian:72.5, nilaiAkhir:60.9 },
+  { nis:"XR16", nama:"HAMZAH LUTHFAN MUZAKKI", kelas:"X R", password:"hamzah16", nilaiPG:60, nilaiUraian:52.5, nilaiAkhir:57.8 },
+  { nis:"XR17", nama:"HANIFAH HASNAL HUMAIRO", kelas:"X R", password:"hanifah17", nilaiPG:72, nilaiUraian:83.3, nilaiAkhir:75.4 },
+  { nis:"XR18", nama:"HILMY FATAH DWI KURNIAWAN", kelas:"X R", password:"hilmy18", nilaiPG:76, nilaiUraian:63.3, nilaiAkhir:72.2 },
+  { nis:"XR19", nama:"INA NUR SETYANINGSIH", kelas:"X R", password:"ina19", nilaiPG:72, nilaiUraian:55.8, nilaiAkhir:67.2 },
+  { nis:"XR20", nama:"JARIS HABIB AR-RAYYAN", kelas:"X R", password:"jaris20", nilaiPG:48, nilaiUraian:35.0, nilaiAkhir:44.1 },
+  { nis:"XR21", nama:"LUTFYAH KHOERUNISA PUTRI", kelas:"X R", password:"lutfyah21", nilaiPG:72, nilaiUraian:65.8, nilaiAkhir:70.1 },
+  { nis:"XR22", nama:"LUTHFIANA FADLIKA", kelas:"X R", password:"luthfiana22", nilaiPG:76, nilaiUraian:84.2, nilaiAkhir:78.4 },
+  { nis:"XR23", nama:"MALKA SYARIF KHALID", kelas:"X R", password:"malka23", nilaiPG:48, nilaiUraian:10.0, nilaiAkhir:36.6 },
+  { nis:"XR24", nama:"MAYDAH FARODIS", kelas:"X R", password:"maydah24", nilaiPG:80, nilaiUraian:58.3, nilaiAkhir:73.5 },
+  { nis:"XR25", nama:"MUHAMMAD IKHWAN NABIL", kelas:"X R", password:"muhammad25", nilaiPG:64, nilaiUraian:62.5, nilaiAkhir:63.5 },
+  { nis:"XR26", nama:"MUHAMMAD NURILFAJRI", kelas:"X R", password:"muhammad26", nilaiPG:80, nilaiUraian:52.5, nilaiAkhir:71.8 },
+  { nis:"XR27", nama:"NADESTHAN RAKHA' IZZANUDIN NAFI'", kelas:"X R", password:"nadesthan27", nilaiPG:28, nilaiUraian:14.2, nilaiAkhir:23.8 },
+  { nis:"XR28", nama:"TAQIYA MAZAYA SILMI", kelas:"X R", password:"taqiya28", nilaiPG:72, nilaiUraian:61.7, nilaiAkhir:68.9 },
+  { nis:"XR29", nama:"VELLA SYARI'AT PUSPITASARI", kelas:"X R", password:"vella29", nilaiPG:68, nilaiUraian:81.7, nilaiAkhir:72.1 },
+  { nis:"XR30", nama:"ZAHIDA KHAIRUNNISA AL HUMAIRA", kelas:"X R", password:"zahida30", nilaiPG:52, nilaiUraian:10.8, nilaiAkhir:39.6 },
+  { nis:"XR31", nama:"ZIDNI SA'DIYAH NIKMAH", kelas:"X R", password:"zidni31", nilaiPG:84, nilaiUraian:64.2, nilaiAkhir:78.0 },
+  { nis:"XR32", nama:"ZULFA AVAIL HANAFI", kelas:"X R", password:"zulfa32", nilaiPG:68, nilaiUraian:69.2, nilaiAkhir:68.3 }
+];
+let currentSiswa = null;
+
+function renderTugasRemedial() {
+  const container = document.getElementById('soal-list-tugas');
+  const nilai = currentSiswa.nilaiAkhir;
+  let instruksiTugas = "";
+
+  if (nilai < 50) {
+    instruksiTugas = `
+      <div class="tugas-card" style="background-color: var(--merah-muda); padding: 15px; border-radius: 8px; margin-top: 15px;">
+        <h4 style="color: var(--merah); margin-bottom: 10px;">Tugas Terstruktur A: Penguatan Konsep &amp; Logika Dasar</h4>
+        <p style="font-size: 0.9rem; margin-bottom: 10px;">Kerjakan tugas analisis berikut secara berurutan:</p>
+        <ol style="font-size: 0.9rem; padding-left: 20px; line-height: 1.5;">
+          <li style="margin-bottom: 8px;"><strong>Klasifikasi:</strong> Lakukan observasi terhadap 5 jenis tumbuhan di lingkungan sekolah. Buatlah sebuah kunci dikotomi sederhana (minimal 4 langkah) untuk membedakan kelima tumbuhan tersebut berdasarkan morfologinya.</li>
+          <li style="margin-bottom: 8px;"><strong>Peran Ekosistem:</strong> Gambarkan skema siklus karbon secara sederhana. Jelaskan secara logis apa yang akan terjadi pada alur siklus tersebut jika populasi bakteri dekomposer menghilang.</li>
+          <li style="margin-bottom: 8px;"><strong>Interaksi:</strong> Identifikasi tiga bentuk simbiosis yang terjadi di lingkungan sekitarmu. Buat tabel analisis yang menunjukkan pihak mana yang diuntungkan, dirugikan, atau netral, beserta alasannya.</li>
+          <li style="margin-bottom: 8px;"><strong>Jaring Makanan:</strong> Susunlah sebuah jaring-jaring makanan yang logis menggunakan minimal 8 organisme yang umum ditemukan di ekosistem persawahan. Tentukan organisme mana yang bertindak sebagai konsumen tingkat II.</li>
+          <li><strong>Bioteknologi:</strong> Uraikan tahapan pembuatan tempe secara berurutan. Jelaskan alasan biologis di balik proses pencucian dan perebusan kedelai sebelum inokulasi ragi.</li>
+        </ol>
+      </div>`;
+  } else if (nilai >= 50 && nilai < 75) {
+    instruksiTugas = `
+      <div class="tugas-card" style="background-color: var(--kuning); padding: 15px; border-radius: 8px; margin-top: 15px; color: #5a4a00;">
+        <h4 style="margin-bottom: 10px;">Tugas Terstruktur B: Interpretasi Data &amp; Aplikasi</h4>
+        <p style="font-size: 0.9rem; margin-bottom: 10px;">Analisis dan selesaikan studi kasus berikut:</p>
+        <ol style="font-size: 0.9rem; padding-left: 20px; line-height: 1.5;">
+          <li style="margin-bottom: 8px;"><strong>Klasifikasi:</strong> Diberikan karakter morfologi: tulang belakang, rahang, paru-paru, dan bulu. Konstruksikan sebuah kladogram logis yang menunjukkan kekerabatan antara Ikan, Katak, Kadal, dan Burung.</li>
+          <li style="margin-bottom: 8px;"><strong>Peran Ekosistem:</strong> Analisis bagaimana fluktuasi intensitas cahaya matahari selama musim hujan memengaruhi laju fotosintesis fitoplankton, serta prediksi dampaknya terhadap konsumen tingkat I di perairan.</li>
+          <li style="margin-bottom: 8px;"><strong>Interaksi:</strong> Jelaskan mengapa dua spesies burung dengan kebutuhan relung (pakan dan habitat) yang 100% identik tidak dapat hidup berdampingan dalam waktu lama (analisis prinsip eksklusi kompetitif).</li>
+          <li style="margin-bottom: 8px;"><strong>Jaring Makanan:</strong> Prediksikan efek berantai (domino) pada populasi herbivora dan kepadatan vegetasi produsen jika populasi predator puncak di sebuah hutan mengalami kepunahan lokal akibat perburuan.</li>
+          <li><strong>Bioteknologi:</strong> Interpretasikan secara biokimiawi mengapa adonan roti yang dicampur ragi (<em>Saccharomyces cerevisiae</em>) akan mengembang lebih lambat pada suhu ruangan 15°C dibandingkan suhu 30°C.</li>
+        </ol>
+      </div>`;
+  } else {
+    instruksiTugas = `
+      <div class="tugas-card" style="background-color: var(--hijau-muda); padding: 15px; border-radius: 8px; margin-top: 15px;">
+        <h4 style="color: var(--hijau-tua); margin-bottom: 10px;">Tugas Pengayaan C: Evaluasi &amp; Sintesis</h4>
+        <p style="font-size: 0.9rem; margin-bottom: 10px;">Gunakan nalar ilmiah untuk memecahkan problematika berikut:</p>
+        <ol style="font-size: 0.9rem; padding-left: 20px; line-height: 1.5; color: var(--hijau-tua);">
+          <li style="margin-bottom: 8px;"><strong>Klasifikasi:</strong> Lumba-lumba dan ikan hiu memiliki bentuk morfologi yang serupa (konvergensi evolusi). Susun argumen ilmiah mengapa taksonomi molekuler (DNA) memberikan data kekerabatan yang lebih akurat dibandingkan sekadar kemiripan fisik.</li>
+          <li style="margin-bottom: 8px;"><strong>Peran Ekosistem:</strong> Rancanglah sebuah hipotesis mengenai dampak masuknya spesies ikan predator asing ke danau lokal terhadap tumpang tindih relung ekologi spesies endemik.</li>
+          <li style="margin-bottom: 8px;"><strong>Interaksi:</strong> Lakukan analisis skenario lingkungan: Kondisi stres lingkungan seperti apa yang secara teoritis dapat mengubah hubungan mutualisme antara tanaman dan mikroba menjadi bentuk parasitisme? Berikan landasan logisnya.</li>
+          <li style="margin-bottom: 8px;"><strong>Jaring Makanan:</strong> Hitung efisiensi transfer energi (asumsi 10%) dari produsen (10.000 kkal) hingga ke konsumen tingkat III. Jelaskan secara termodinamika mengapa panjang rantai makanan di alam selalu sangat terbatas.</li>
+          <li><strong>Bioteknologi:</strong> Lakukan <em>troubleshooting</em> pada eksperimen pembuatan yoghurt yang gagal (tekstur tidak terkoagulasi/tetap cair). Evaluasi minimal dua variabel eksperimen yang menyebabkan terhambatnya aktivitas <em>Lactobacillus bulgaricus</em>.</li>
+        </ol>
+      </div>`;
+  }
+
+  container.innerHTML = instruksiTugas;
+}
+
+window.onload=function(){ 
+  const selKelas=document.getElementById('sel-kelas'); 
+  KELAS_LIST.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;selKelas.appendChild(o);}); 
+  document.getElementById('inp-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();}); 
+}; 
+
+function updateNisSel(){ 
+  const kelas=document.getElementById('sel-kelas').value; 
+  const sel=document.getElementById('sel-nis'); 
+  sel.innerHTML='<option value="">— Pilih Siswa —</option>'; 
+  if(!kelas)return; 
+  SISWA.filter(s=>s.kelas===kelas).forEach(s=>{ 
+    const o=document.createElement('option');o.value=s.nis;o.textContent=s.nama+' ('+s.nis+')';sel.appendChild(o); 
+  }); 
+} 
+
+function doLogin(){ 
+  const nis=document.getElementById('sel-nis').value; 
+  const pass=document.getElementById('inp-pass').value; 
+  const err=document.getElementById('err-login');
+  err.style.display='none'; 
+  const siswa=SISWA.find(s=>s.nis===nis&&s.password===pass);
+  
+  if(siswa){
+    currentSiswa=siswa;
+    document.getElementById('view-login').classList.remove('active');
+    document.getElementById('view-main').classList.add('active');
+    document.getElementById('nama-siswa').textContent=siswa.nama;
+    document.getElementById('info-siswa').textContent=siswa.kelas+' · '+siswa.nis;
+    
+    const vNilai = document.getElementById('v-nilai');
+    vNilai.textContent=siswa.nilaiAkhir;
+    vNilai.className = 'angka ' + (siswa.nilaiAkhir >= KKM ? 'lulus' : 'remedial');
+    
+    document.getElementById('v-status-pill').innerHTML=siswa.nilaiAkhir>=KKM?'<span class="pill lulus">Tuntas</span>':'<span class="pill remedial">Perlu Remedial</span>';
+    document.getElementById('v-detail').innerHTML=`
+      <div class="detail-item"><div class="d-label">Nilai PG</div><div class="d-val">${siswa.nilaiPG}</div></div>
+      <div class="detail-item"><div class="d-label">Nilai Uraian</div><div class="d-val">${siswa.nilaiUraian}</div></div>
+    `;
+    
+    if(siswa.nilaiAkhir < KKM){
+      document.getElementById('remedial-section').style.display='block';
+      // Update label level tugas sesuai rentang nilai
+      const labelLevel = siswa.nilaiAkhir < 50
+        ? '⚠️ Tugas Remedial Terstruktur A — Penguatan Konsep'
+        : '⚠️ Tugas Remedial Terstruktur B — Interpretasi &amp; Aplikasi';
+      document.getElementById('remedial-title').innerHTML = labelLevel;
+      renderTugasRemedial();
+    }else{
+      document.getElementById('remedial-section').style.display='none';
+    }
+  } else {
+    err.style.display='block';
+  }
+}
+
+function doLogout(){
+  currentSiswa=null;
+  document.getElementById('view-main').classList.remove('active');
+  document.getElementById('view-stats').classList.remove('active');
+  document.getElementById('view-login').classList.add('active');
+  document.getElementById('sel-kelas').value='';
+  document.getElementById('sel-nis').innerHTML='<option value="">— Pilih Siswa —</option>';
+  document.getElementById('inp-pass').value='';
+}
+
+let statsFrom='login';
+function showStats(filterKls){
+  statsFrom = document.getElementById('view-login').classList.contains('active') ? 'login' : 'main';
+  document.getElementById('view-login').classList.remove('active');
+  document.getElementById('view-main').classList.remove('active');
+  document.getElementById('view-stats').classList.add('active');
+  
+  renderFilterStats(filterKls);
+  renderStats(filterKls);
+}
+
+function backFromStats(){
+  document.getElementById('view-stats').classList.remove('active');
+  if(statsFrom==='login'){
+    document.getElementById('view-login').classList.add('active');
+  }else{
+    document.getElementById('view-main').classList.add('active');
+  }
+}
+
+function renderFilterStats(activeKls){
+  const container = document.getElementById('filter-kelas');
+  container.innerHTML = `<button class="${!activeKls?'active':''}" onclick="renderStats(null)">Semua Kelas</button>`;
+  KELAS_LIST.forEach(k => {
+    container.innerHTML += `<button class="${activeKls===k?'active':''}" onclick="renderStats('${k}')">${k}</button>`;
+  });
+}
+
+function renderStats(filterKls){
+  const btns = document.getElementById('filter-kelas').getElementsByTagName('button');
+  Array.from(btns).forEach(b => {
+    if((b.textContent==='Semua Kelas' && !filterKls) || b.textContent===filterKls) b.classList.add('active');
+    else b.classList.remove('active');
+  });
+
+  document.getElementById('stats-subtitle').textContent = filterKls ? `Data Kelas ${filterKls}` : 'Data Seluruh Siswa';
+
+  const data = filterKls ? SISWA.filter(s=>s.kelas===filterKls) : SISWA;
+  if(data.length===0){
+    document.getElementById('stats-grid').innerHTML='<p>Data tidak tersedia.</p>';
+    document.getElementById('distribusi-chart').innerHTML='';
+    document.getElementById('tabel-siswa').innerHTML='';
+    return;
+  }
+
+  const avg = (data.reduce((sum,s)=>sum+s.nilaiAkhir,0)/data.length).toFixed(1);
+  const max = Math.max(...data.map(s=>s.nilaiAkhir));
+  const tuntas = data.filter(s=>s.nilaiAkhir>=KKM).length;
+  const rem = data.length - tuntas;
+  const pctTuntas = ((tuntas/data.length)*100).toFixed(0);
+
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-card"><div class="s-icon">👥</div><div class="s-val">${data.length}</div><div class="s-lbl">Total Siswa</div></div>
+    <div class="stat-card"><div class="s-icon">📈</div><div class="s-val">${avg}</div><div class="s-lbl">Rata-rata Nilai</div></div>
+    <div class="stat-card"><div class="s-icon">🏆</div><div class="s-val">${max}</div><div class="s-lbl">Nilai Tertinggi</div></div>
+    <div class="stat-card"><div class="s-icon">✅</div><div class="s-val" style="color:var(--hijau-cerah);">${pctTuntas}%</div><div class="s-lbl">Persentase Tuntas</div></div>
+    <div class="stat-card"><div class="s-icon">⚠️</div><div class="s-val" style="color:var(--kuning);">${rem}</div><div class="s-lbl">Perlu Remedial</div></div>
+  `;
+
+  const rentang = [
+    {label:"91–100", min:91, max:100, warna:"#1a4731"},
+    {label:"81–90", min:81, max:90, warna:"#2d6a4f"},
+    {label:"75–80", min:75, max:80, warna:"#52b788"},
+    {label:"60–74", min:60, max:74, warna:"#f4c430"},
+    {label:"< 60", min:0, max:59, warna:"#e63946"}
+  ];
+
+  const distData = rentang.map(r => {
+    return { ...r, count: data.filter(s=>s.nilaiAkhir>=r.min && s.nilaiAkhir<=r.max).length };
+  });
+  const maxC = Math.max(...distData.map(d=>d.count)) || 1;
+
+  document.getElementById('distribusi-chart').innerHTML = distData.map(r => {
+    const pct = (r.count/maxC)*100;
+    return `<div class="bar-row"><span class="range">${r.label}</span><div class="bar-outer"><div class="bar-inner" style="width:${pct}%;background:${r.warna};"></div></div><span class="count">${r.count}</span></div>`;
+  }).join('');
+
+  const sorted=[...data].sort((a,b)=>b.nilaiAkhir-a.nilaiAkhir);
+  const badges=['gold','silver','bronze'];
+  
+  // PENYENSORAN DATA SISWA LAIN
+  document.getElementById('tabel-siswa').innerHTML=sorted.map((s,i)=>{
+    const isCurrentUser = currentSiswa && currentSiswa.nis === s.nis;
+    const displayName = isCurrentUser ? s.nama : '*** (Disembunyikan)';
+    const displayNis = isCurrentUser ? s.nis : '***';
+    
+    return `
+    <tr>
+      <td><span class="rank-badge ${i<3?badges[i]:'plain'}">${i+1}</span></td>
+      <td style="font-weight:600;">${displayName}</td>
+      <td><span class="pill lulus" style="background:var(--abu-muda);color:var(--abu);">${s.kelas}</span></td>
+      <td style="font-family:'Fira Mono',monospace;color:var(--abu);font-size:.82rem;">${displayNis}</td>
+      <td style="font-family:'Fira Mono',monospace;">${s.nilaiPG}</td>
+      <td style="font-family:'Fira Mono',monospace;">${s.nilaiUraian}</td>
+      <td style="font-family:'Fira Mono',monospace;font-weight:700;color:${s.nilaiAkhir>=KKM?'var(--hijau-mid)':'var(--merah)'};">${s.nilaiAkhir}</td>
+      <td><span class="pill ${s.nilaiAkhir>=KKM?'lulus':'remedial'}">${s.nilaiAkhir>=KKM?'Tuntas':'Remedial'}</span></td>
+    </tr>
+  `}).join('');
+}
+</script>
+</body>
+</html>
